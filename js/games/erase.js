@@ -1,7 +1,7 @@
 // Type a memory before it decays. Whatever you type no longer happened.
 export function erase(el, story, set, audio) {
   const lines = set.lines, GLYPH = '▓▒░#%&';
-  el.innerHTML = `<p class="say">Memory 1 of ${lines.length}</p><div class="frag"></div><div class="bar"><span></span></div><p class="small">Esc to refuse</p>`;
+  el.innerHTML = `<p class="say">Memory 1 of ${lines.length}</p><div class="frag"></div><div class="bar"><span></span></div><p class="small"><button class="refuse">${story.refuse || 'Refuse'} <kbd>Esc</kbd></button></p>`;
   const frag = el.querySelector('.frag'), bar = el.querySelector('.bar span'), say = el.querySelector('.say');
   return new Promise(resolve => {
     let n = 0, typed = 0, left = 1, erased = 0, last = performance.now(), raf, done = false, corrupt = new Set();
@@ -39,6 +39,7 @@ export function erase(el, story, set, audio) {
       draw();
     };
     addEventListener('keydown', key);
+    el.querySelector('.refuse').onclick = () => { if (!done) finish(true); };
     const tick = t => {
       if (done) return;
       const dt = (t - last) / 1000; last = t;

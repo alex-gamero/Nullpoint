@@ -14,7 +14,14 @@ a{color:inherit}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);color:var(--bone);text-shadow:0 2px 0 var(--ink);pointer-events:none;white-space:nowrap}
 #prompt kbd{font:inherit;background:var(--bone);color:var(--ink);padding:0 .35em;margin-right:.4em}
 #hud{position:absolute;left:24px;top:18px;color:var(--ember);text-shadow:0 2px 0 var(--ink);pointer-events:none}
-#lockhint{position:absolute;left:50%;top:30%;transform:translateX(-50%);color:var(--bone);background:var(--ink);padding:0 .5em;pointer-events:none}
+#pause{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(13,13,20,.55);cursor:pointer}
+#pause .box{cursor:default;background:var(--ink);border:2px solid var(--plum);padding:1em 1.4em;display:flex;flex-direction:column;align-items:flex-start;gap:.5em;min-width:min(14em,80vw)}
+#pause h2{margin:0;font-weight:400;font-size:clamp(40px,4.4vw,64px);line-height:1;color:var(--red)}
+#pause #pauseGo{background:var(--bone);color:var(--ink);font-size:1.15em}
+#pause #pauseGo:hover,#pause #pauseGo:focus-visible{background:var(--red)}
+#pause .row{display:flex;gap:.6em}
+#pause .row button{color:var(--dust)}
+#pause p{margin:0;color:var(--dust);font-size:.8em}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.2deg);width:min(24em,86vw);background:var(--bone);color:var(--ink);padding:1.2em 1.5em}
 #note h2{font-size:1em;font-weight:400;margin:0 0 .6em;color:var(--plum)}
 #note p{white-space:pre-line;margin:0 0 1em}
@@ -26,6 +33,16 @@ a{color:inherit}
 #out .sys{color:var(--bone)}
 #out .q{color:var(--bone)}
 #out .root{color:var(--secret)}
+#out .opt{display:inline;padding:0 .3em;margin-left:-.3em;color:var(--bone);text-align:left;white-space:pre-wrap;transition:background .08s}
+#out .opt::before{content:"  ";color:var(--ink)}
+#out .opt:hover::before,#out .opt:focus-visible::before{content:"> "}
+#out .opt:hover,#out .opt:focus-visible{background:var(--red);color:var(--ink)}
+#out .opt[disabled]{color:var(--dust);cursor:default;background:none}
+#out .opt[disabled]::before{content:"  "}
+#leave{position:absolute;left:clamp(12px,2vw,28px);top:clamp(10px,2vh,24px);color:var(--dust);font-size:.8em;z-index:2}
+#leave kbd{font:inherit;border:1px solid currentColor;padding:0 .25em;margin-left:.3em}
+#terminal{position:fixed}
+#game .refuse{color:var(--dust);border:1px solid var(--plum);font-size:.8em}
 #line{display:flex;gap:.5em;padding-top:.5em}
 #in.lit{color:var(--secret);text-shadow:0 0 6px var(--secret)}
 #in{flex:1;font:inherit;color:var(--bone);background:none;border:0;outline:0;caret-color:var(--ember);min-width:0}

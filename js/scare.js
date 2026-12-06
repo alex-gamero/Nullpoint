@@ -42,13 +42,17 @@ function teeth(g, cx, y, halfW, sizes, dir, base, tip) {
 function buildFace(kind, open) {
   const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH;
   const g = cv.getContext('2d'), im = g.createImageData(FW, FH), d = im.data, parts = faceParts(kind, open);
-  const L = kind === 'mirror' ? [-.5, -.55, .67] : [-.34, .78, .52], e = .012;
-  for (let y = 0, o = 0; y < FH; y++) for (let x = 0; x < FW; x++, o += 4) {
-    const X = (x - FW / 2) / (FW / 2), Y = (y - FH / 2) / (FH / 2), h = heightOf(kind, parts, X, Y);
+  const L = kind === 'mirror' ? [-.5, -.55, .67] : [-.34, .78, .52], sx = 2 / FW, sy = 2 / FH;
+  // One height per pixel, then the slope from its neighbours: a third of the work of sampling three times.
+  const hm = new Float32Array(FW * FH);
+  for (let y = 0, i = 0; y < FH; y++) for (let x = 0; x < FW; x++, i++) hm[i] = heightOf(kind, parts, (x - FW / 2) / (FW / 2), (y - FH / 2) / (FH / 2));
+  const at = (x, y) => { const v = hm[Math.min(FH - 1, Math.max(0, y)) * FW + Math.min(FW - 1, Math.max(0, x))]; return v > -1 ? v : -.2; };
+  for (let y = 0, o = 0, i = 0; y < FH; y++) for (let x = 0; x < FW; x++, o += 4, i++) {
+    const h = hm[i];
     let v = 0;
     if (h > -1) {
-      const dx = (heightOf(kind, parts, X + e, Y) - heightOf(kind, parts, X - e, Y)) / (2 * e) * .55;
-      const dy = (heightOf(kind, parts, X, Y + e) - heightOf(kind, parts, X, Y - e)) / (2 * e) * .55;
+      const dx = (at(x + 1, y) - at(x - 1, y)) / (2 * sx) * .55;
+      const dy = (at(x, y + 1) - at(x, y - 1)) / (2 * sy) * .55;
       const m = Math.hypot(dx, dy, 1), diff = Math.max(0, (-dx * L[0] - dy * L[1] + L[2]) / m), spec = Math.pow(diff, 14) * .35;
       const deep = Math.min(1, Math.max(0, (h + .3) * 1.5));
       v = (.04 + diff * (kind === 'mirror' ? .95 : .7) + spec) * deep;
@@ -79,10 +83,19 @@ function buildFace(kind, open) {
   }
   return cv;
 }
-const cache = {};
-const faces = kind => (cache[kind] ||= Array.from({ length: KEYS }, (_, i) => buildFace(kind, i / (KEYS - 1))));
-// Build ahead of time so the first scare never stalls.
-export function prepareScares() { [['watcher', 0], ['mirror', 200]].forEach(([k, at]) => setTimeout(() => faces(k), 300 + at)); }
+const cache = { watcher: [], mirror: [] };
+const face = (kind, i) => (cache[kind][i] ||= buildFace(kind, i / (KEYS - 1)));
+const faces = kind => Array.from({ length: KEYS }, (_, i) => face(kind, i));
+// Built ahead of time, one frame per idle moment, so neither the game nor the first scare ever stalls.
+let preparing = false;
+export function prepareScares() {
+  if (preparing) return; preparing = true;
+  const jobs = []; for (const k of ['watcher', 'mirror']) for (let i = 0; i < KEYS; i++) jobs.push([k, i]);
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 30));
+  const next = () => { const j = jobs.shift(); if (!j) return; face(...j); idle(next); };
+  idle(next);
+}
+let running = null;
 
 export function screamer(kind, ms = 560) {
   const cv = document.getElementById('scare'), c = cv.getContext('2d', { willReadFrequently: true });
@@ -109,13 +122,15 @@ export function screamer(kind, ms = 560) {
     }
     c.putImageData(im, 0, 0);
   };
+  if (running) { clearInterval(running.id); running.res(); running = null; }
   return new Promise(res => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { frame(1, 9); setTimeout(() => { cv.hidden = true; res(); }, ms); return; }
     let step = 0; const steps = Math.max(5, Math.round(ms / 45));
     frame(0, step);
     const id = setInterval(() => {
       step++; frame(Math.min(1, step / steps), step);
-      if (step >= steps) { clearInterval(id); cv.hidden = true; res(); }
+      if (step >= steps) { clearInterval(id); running = null; cv.hidden = true; res(); }
     }, 45);
+    running = { id, res };
   });
 }

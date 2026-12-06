@@ -15,12 +15,13 @@
   <div id="subtitle" role="status" aria-live="polite"></div>
   <div id="prompt"></div>
   <div id="hud"></div>
-  <div id="lockhint" hidden>Click to look around</div>
+  <div id="pause" hidden><div class="box"><h2 id="pauseTitle">Paused</h2><button id="pauseGo">Continue</button><div class="row"><button id="pauseFull">Fullscreen</button><button id="pauseSettings">Settings</button></div><p id="pauseHint">P pauses. F switches fullscreen.</p></div></div>
   <div id="brief" hidden></div>
   <canvas id="scare" hidden></canvas>
   <div id="note" hidden><h2 id="noteTitle"></h2><p id="noteText"></p><small>Press E to put it down</small></div>
 </div>
 <section id="terminal" hidden>
+  <button id="leave">Leave <kbd>Esc</kbd></button>
   <div id="out" aria-live="polite"></div>
   <form id="line"><label for="in">&gt;</label><input id="in" autocomplete="off" spellcheck="false" autocapitalize="off"></form>
   <button id="pixel" aria-label="A green pixel"></button>
@@ -37,7 +38,8 @@
 <div id="settings" hidden>
   <label for="sens">Mouse sensitivity <span id="sensValue">1.0x</span></label>
   <input id="sens" type="range" min="0.2" max="3" step="0.1" value="1">
-  <p>Change it anytime with [ and ]. Press Esc to free the mouse.</p>
+  <p>Change it anytime with [ and ]. P pauses, F switches fullscreen.</p>
+  <button id="settingsFull">Fullscreen</button>
   <button id="settingsDone">Done</button>
 </div>
 <section id="touch"><p>Nullpoint needs a keyboard and a mouse. Open it on a laptop or PC.</p></section>

@@ -365,7 +365,8 @@
    }
   },
   "done": "{n} of {total} memories deleted. Nobody remembers them now.",
-  "refused": "You stopped at memory {n}. I've noted that. The rest can stay."
+  "refused": "You stopped at memory {n}. I've noted that. The rest can stay.",
+  "refuse": "Refuse"
  },
  "obey": {
   "watch": "Watch.",
@@ -497,7 +498,7 @@
    "how": [
     "Type each memory before its bar runs out.",
     "Scrambled letters are lost: press any key to skip them.",
-    "Press Esc if you refuse."
+    "Press Esc or click Refuse if you refuse."
    ]
   },
   "obey": {
@@ -576,5 +577,15 @@
   "word": "beneath",
   "after": " this screen.",
   "used": "Nothing else is down there."
+ },
+ "pause": {
+  "startTitle": "Nullpoint",
+  "start": "Click to wake up",
+  "title": "Paused",
+  "resume": "Continue",
+  "fullOn": "Fullscreen",
+  "fullOff": "Exit fullscreen",
+  "hint": "P pauses. F switches fullscreen.",
+  "again": "One second, then click again."
  }
 }

@@ -10,7 +10,8 @@ export class Terminal {
       this.skip = true; this.fast = this.pending > 0; this.onCommand(v);
     });
     this.input.addEventListener('keydown', e => { if (e.key.length === 1) this.onKey?.(); });
-    root.addEventListener('click', e => { if (e.target.id !== 'pixel') this.input.focus(); });
+    root.addEventListener('click', e => { if (!e.target.closest('button')) this.input.focus(); });
+    this.options = [];
   }
   show() { this.root.hidden = false; this.input.focus(); }
   hide() { this.root.hidden = true; this.input.blur(); }
@@ -31,6 +32,17 @@ export class Terminal {
     });
     return this.queue;
   }
+  // A line you can click as well as type. Every live option goes quiet once one is chosen.
+  option(text, onPick) {
+    this.print(text);
+    this.queue = this.queue.then(() => {
+      const line = this.out.lastElementChild, b = document.createElement('button');
+      b.className = 'opt'; b.textContent = text; b.onclick = () => { if (!b.disabled) { this.spend(); onPick(); this.input.focus(); } };
+      line.textContent = ''; line.append(b, '\n'); this.options.push(b); this.out.scrollTop = this.out.scrollHeight;
+    });
+    return this.queue;
+  }
+  spend() { this.queue = this.queue.then(() => { this.options.forEach(b => { b.disabled = true; }); this.options = []; }); }
   // Queued so that several prints always read in order. A later Enter finishes the line at once.
   print(text, cls) {
     this.pending++;
