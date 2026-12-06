@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://lexito-gamerito.itch.io/nullpoint"><img src="assetsREADME/banner.png" width="820" alt="Nullpoint banner with a red moon" /></a>
+<a href="https://lexito-gamerito.itch.io/nullpoint"><img src="assetsREADME/logo.png" width="360" alt="Nullpoint logo: a moon split in two, half red and half teal" /></a>
 
 # Nullpoint
 
